@@ -8,13 +8,13 @@ Object.assign(taskPack,{age:'適合 3–4 歲',expertName:'莫華淇 Ellen Mok',
 const defaultPack=structuredClone(taskPack);
 function readLocal(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}}
 const sharedSample=typeof location!=='undefined'&&location.hash.startsWith('#sample=');
-const savedDemo=sharedSample?null:readLocal('aimeee-demo-v2',null);
+let editorDraftLoaded=false;
 let expertMode=false,expertTab='pack';
 function isDemoPack(value){
 const text=v=>typeof v==='string',texts=v=>Array.isArray(v)&&v.every(text);
 return !!(value&&text(value.title)&&['age','expertName','expertRole','description'].every(k=>text(value[k]))&&value.labels&&typeof value.labels==='object'&&!Array.isArray(value.labels)&&Object.values(value.labels).every(text)&&Array.isArray(value.outcomes)&&value.outcomes.length===4&&value.outcomes.every(o=>o&&text(o.title)&&text(o.description))&&Array.isArray(value.tasks)&&value.tasks.length>0&&value.tasks.length<=30&&value.tasks.every(t=>t&&text(t.title)&&text(t.description)&&texts(t.materials)&&Array.isArray(t.steps)&&t.steps.length<=30&&t.steps.every(s=>s&&text(s.title)&&text(s.say)&&Array.isArray(s.instructions)&&s.instructions.every(a=>a&&text(a.title)&&text(a.text))&&texts(s.choices)&&s.choices.length>0&&texts(s.responses)&&s.responses.length===s.choices.length)));
 }
-if(isDemoPack(savedDemo)){Object.assign(taskPack,savedDemo);taskPack.labels={...defaultPack.labels,...savedDemo.labels};taskPack.tasks.forEach((t,i)=>{t.id=i;t.day=i+1;});}
+
 const label=(key,values={})=>esc(Object.entries(values).reduce((text,[name,value])=>text.replaceAll('{'+name+'}',value),String(taskPack.labels[key]??defaultPack.labels[key]??'')));
 const quote=text=>`「${esc(String(text??'').replace(/^「|」$/g,''))}」`;
 const taskStatus=(index,completed)=>completed.includes(index)?'completed':index===taskPack.tasks.find(task=>!completed.includes(task.id))?.id?'next':'upcoming';
